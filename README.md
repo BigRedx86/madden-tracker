@@ -163,7 +163,7 @@ Open the container's **Logs** from the Docker tab. Each request is logged by gun
 
 The image is built locally, so Unraid never shows an update for it. Security fixes only arrive when you rebuild it.
 
-**Monthly:** take a backup, pull any merged changes, and rebuild with the latest `python:3.12-slim` base:
+**Monthly:** take a backup, pull any merged changes, and rebuild with the latest `python:3.15-slim` base:
 
 ```
 docker exec madden-tracker python manage.py backup_db
@@ -173,7 +173,7 @@ docker build --pull -t madden-tracker /mnt/user/appdata/madden-tracker/src
 
 In the Docker tab, edit `madden-tracker` and click **Apply** without changing anything. The `/data` and `/backups` folders and the template variables are kept, and the container applies any new migrations on start.
 
-**Package updates:** Dependabot (`.github/dependabot.yml`) opens a pull request on GitHub when the pinned packages in `requirements.txt` or the Python base image have new versions. GitHub Actions runs the tests on Python 3.12 for every pull request. To take an update, merge the pull request, then do the monthly rebuild above.
+**Package updates:** Dependabot (`.github/dependabot.yml`) opens a pull request on GitHub when the pinned packages in `requirements.txt` or the Python base image have new versions. GitHub Actions runs the tests on Python 3.15 for every pull request. A pull request that moves the `Dockerfile` to a new Python version also needs `python-version` in `.github/workflows/tests.yml` changed to match; otherwise the tests still run on the old version. To take an update, merge the pull request, then do the monthly rebuild above.
 
 To check by hand instead:
 
@@ -183,12 +183,12 @@ To check by hand instead:
 .venv/bin/pip list --outdated
 ```
 
-**Python version:** 3.12 gets security fixes until October 2028. Move `FROM` in the `Dockerfile` to a newer `python:3.x-slim` before then, run the tests, and rebuild.
+**Python version:** 3.15 gets security fixes until October 2031. Move `FROM` in the `Dockerfile` to a newer `python:3.x-slim` before then, run the tests, and rebuild.
 
 ## Development
 
 ```
-python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+python3.15 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m pytest
 ```
 
